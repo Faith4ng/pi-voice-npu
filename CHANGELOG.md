@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0-npu.2 - 2026-12-27
+
+### Changed
+
+- 运行时数据（`.venv/`、`asr-models/`、`ov_cache/`）从扩展包目录迁移到独立数据目录（默认 `~/.pi/agent/pi-voice-npu`，可用 `PI_VOICE_NPU_DATA_DIR` 覆盖）；新增 `src/data-paths.ts` 统一解析。`pi update --extensions` 对 git 包执行 `git clean -fdx` 会删除包内被忽略目录，数据与代码分离后可安全更新。
+- `src/models.ts`、`src/ov-whisper.ts` 改为从数据目录解析模型、Python 环境和编译缓存；`sidecar/asr_server.py` 与 `models/` 等仍随包分发。
+- 文档：`README.md`、`docs/SETUP.md`、`docs/ARCHITECTURE.md` 改为数据目录布局，并修正“`.gitignore` 忽略目录不受 `pi update --extensions` 影响”的错误说明。
+
 ## 0.2.0-npu.1 - 2026-12-27
 
 首个公开版本：fork 自 [`@earendil-works/pi-voice`](https://github.com/earendil-works/pi-voice) v0.2.0。

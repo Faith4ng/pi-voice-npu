@@ -2,12 +2,11 @@ import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ovCacheDir, pythonPath } from "./data-paths.js";
 import { writeLog } from "./log.js";
 
 const PACKAGE_ROOT = fileURLToPath(new URL("../", import.meta.url));
-const PYTHON = join(PACKAGE_ROOT, ".venv", "Scripts", "python.exe");
 const SIDECAR = join(PACKAGE_ROOT, "sidecar", "asr_server.py");
-const CACHE_DIR = join(PACKAGE_ROOT, "ov_cache");
 const DEVICE = process.env.PI_VOICE_NPU_DEVICE ?? "NPU";
 const REQUEST_TIMEOUT_MS = 10 * 60 * 1000;
 
@@ -60,14 +59,14 @@ export class OpenVinoAsrBackend {
     if (this.child && !this.disposed) return;
     if (this.disposed) throw new Error("Transcription backend has been disposed");
     writeLog("info", "voice", `starting OpenVINO ASR sidecar (${DEVICE}) for ${this.modelDir}`);
-    const child = spawn(PYTHON, [SIDECAR], {
+    const child = spawn(pythonPath(), [SIDECAR], {
       cwd: PACKAGE_ROOT,
       env: {
         ...process.env,
         PYTHONUTF8: "1",
         PYTHONIOENCODING: "utf-8",
         PI_VOICE_NPU_DEVICE: DEVICE,
-        PI_VOICE_NPU_CACHE: CACHE_DIR,
+        PI_VOICE_NPU_CACHE: ovCacheDir(),
       },
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true,

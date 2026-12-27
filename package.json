@@ -1,6 +1,6 @@
 {
   "name": "pi-voice-npu",
-  "version": "0.2.0-npu.1",
+  "version": "0.2.0-npu.2",
   "description": "Local speech-to-text for Pi, running Whisper on the Intel NPU through an OpenVINO GenAI sidecar",
   "type": "module",
   "license": "MIT",

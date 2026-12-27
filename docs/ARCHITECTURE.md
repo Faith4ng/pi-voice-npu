@@ -19,7 +19,7 @@ TranscribeCppBackend（src/transcription.ts）
    │    └─ 是 → OpenVinoAsrBackend（src/ov-whisper.ts）
    ▼
 node:child_process spawn
-   .venv/Scripts/python.exe sidecar/asr_server.py   （懒启动，一次会话常驻）
+   $DATA_DIR/.venv/Scripts/python.exe sidecar/asr_server.py   （懒启动，一次会话常驻）
    │  stdin/stdout：每行一个 JSON，base64 的 f32le PCM
    ▼
 sidecar/asr_server.py
@@ -28,7 +28,9 @@ sidecar/asr_server.py
                └─ Intel NPU（默认），可用 PI_VOICE_NPU_DEVICE 改 GPU/CPU
 ```
 
-模型路径解析：`src/models.ts` 的 `OPENVINO_MODEL_DIRS` 用 `PACKAGE_ROOT`（基于 `import.meta.url`）拼出 `<包根>/asr-models/<dir>`，所以扩展装在哪个目录都能找到模型；`sidecar` 同样相对包根解析（`.venv/Scripts/python.exe`、`sidecar/asr_server.py`、`ov_cache/`）。
+模型路径解析：`src/models.ts` 的 `OPENVINO_MODEL_DIRS` 与 `src/ov-whisper.ts` 的 Python / 缓存路径通过 `src/data-paths.ts` 解析到数据目录（默认 `~/.pi/agent/pi-voice-npu`，可用 `PI_VOICE_NPU_DATA_DIR` 覆盖）：`$DATA_DIR/asr-models/<dir>`、`$DATA_DIR/.venv/Scripts/python.exe`、`$DATA_DIR/ov_cache/`。`sidecar/asr_server.py`、`models/`（Silero VAD）等仍随包解析（`PACKAGE_ROOT`）。
+
+> 数据与代码分离的原因：`pi update --extensions` 对 git 包更新时执行 `git reset --hard` + `git clean -fdx`，会删除包 checkout 内所有未跟踪（包括被 `.gitignore` 忽略）的文件，因此 `.venv/`、`asr-models/`、`ov_cache/` 不能放在包内。
 
 ## sidecar 协议
 
@@ -64,7 +66,8 @@ sidecar/asr_server.py
 | 变量 | 由谁设置 | 默认 | 说明 |
 | --- | --- | --- | --- |
 | `PI_VOICE_NPU_DEVICE` | `ov-whisper.ts` 传给 sidecar | `NPU` | 推理设备 |
-| `PI_VOICE_NPU_CACHE` | `ov-whisper.ts` 固定为 `<包根>/ov_cache` | — | OpenVINO 编译缓存目录 |
+| `PI_VOICE_NPU_CACHE` | `ov-whisper.ts` 固定为 `<数据目录>/ov_cache` | — | OpenVINO 编译缓存目录 |
+| `PI_VOICE_NPU_DATA_DIR` | `data-paths.ts` 模块读取 | `~/.pi/agent/pi-voice-npu` | 运行时数据目录（`.venv`、`asr-models`、`ov_cache`） |
 | `PYTHONUTF8` / `PYTHONIOENCODING` | `ov-whisper.ts` | `1` / `utf-8` | 保证中文 JSON 正确 |
 
 ## 生命周期
@@ -77,10 +80,10 @@ sidecar/asr_server.py
 
 ## 与上游 v0.2.0 的差异
 
-上游包文件（npm `@earendil-works/pi-voice@0.2.0`）与本项目 diff 只有这 3 个文件改动 + 2 个新增：
+上游包文件（npm `@earendil-works/pi-voice@0.2.0`）与本项目 diff 只有这 3 个文件改动 + 3 个新增：
 
 ### `src/models.ts`
-- 新增 `PACKAGE_ROOT`、`OPENVINO_MODEL_DIRS`（`whisper-large-v3-turbo` → `asr-models/whisper-large-v3-turbo-int8-ov`，`whisper-large-v3` → `asr-models/whisper-large-v3-int8-ov`）、`openVinoModelPresent()`、`findOpenVinoCatalogModel()`。
+- 新增 `OPENVINO_MODEL_DIRS`（`whisper-large-v3-turbo` → `<数据目录>/asr-models/whisper-large-v3-turbo-int8-ov`，`whisper-large-v3` → `<数据目录>/asr-models/whisper-large-v3-int8-ov`）、`openVinoModelPresent()`、`findOpenVinoCatalogModel()`。
 - `findCachedCatalogModel()`：两个目录若已存在模型文件，直接返回该目录，模型选择器显示为已下载。
 - `downloadCatalogModel()`：OpenVINO 模型不访问 Hugging Face；存在则直接返回，缺失则抛错提示恢复目录。
 - `findIncompleteDownload()`：OpenVINO 模型恒返回 `undefined`。
@@ -95,11 +98,12 @@ sidecar/asr_server.py
 - `process()` 的 idle 分支不再调用 `unloadAll()`。上游这样做是为了释放常驻 GGUF 内存；对 OpenVINO 而言每次按键都要重新 spawn sidecar + 读 NPU 编译缓存（实测 4–12 s），所以保持 backend 常驻直到 shutdown 或切换模型。
 
 ### 新增文件
+- `src/data-paths.ts`：解析运行时数据目录（`PI_VOICE_NPU_DATA_DIR`，默认 `getAgentDir()/pi-voice-npu`）及其下的 `.venv/Scripts/python.exe`、`asr-models/`、`ov_cache/`。
 - `src/ov-whisper.ts`：`isOpenVinoModelDir()` 与 `OpenVinoAsrBackend`（同 `transcribe.cpp` 后端的 `prepare` / `transcribe` / `dispose` 接口，带 `capabilities.languages`）。负责 spawn、JSON-lines 读写、per-request 超时、stderr 转发到 `writeLog("debug", "voice", "npu: …")`。
 - `sidecar/asr_server.py`：见上文协议。
 
 ### 其它
-- `package.json`：更名为 `pi-voice-npu`，版本 `0.2.0-npu.1`，仓库信息指向本 fork；移除上游缺失的测试/目录脚本与 `devDependencies`（上游 npm 包不带 `scripts/` 与 `tsconfig`）；`files` 增加 `sidecar`、`requirements.txt`。
+- `package.json`：更名为 `pi-voice-npu`，版本 `0.2.0-npu.2`，仓库信息指向本 fork；移除上游缺失的测试/目录脚本与 `devDependencies`（上游 npm 包不带 `scripts/` 与 `tsconfig`）；`files` 增加 `sidecar`、`requirements.txt`。
 - 新增 `requirements.txt`、`.gitignore`、`README.md`（重写）、`docs/SETUP.md`、`docs/ARCHITECTURE.md`、`CHANGELOG.md`；移除原 `README-NPU.md`（内容并入 README 与本文件）。
 
 ## 性能数据
@@ -125,6 +129,7 @@ sidecar/asr_server.py
 
 ## 设计取舍
 
-- **为什么用 Python sidecar 而不是转成 GGUF 给 transcribe.cpp**：Intel NPU 目前只能通过 OpenVINO 利用；Node 侧没有 OpenVINO 绑定，常驻 Python 进程是成本最低的桥接方式。
+- **为什么数据目录与包分离**：`pi update --extensions` 更新 git 包会 `git clean -fdx`，把包内被 `.gitignore` 忽略的 `.venv/`、`asr-models/`、`ov_cache/` 一并删除；放在 `~/.pi/agent/pi-voice-npu`（`PI_VOICE_NPU_DATA_DIR` 可覆盖）后，扩展代码可以随包更新而重新安装数据保留。
 - **为什么常驻而不是每次按键重载**：NPU 模型加载/编译耗时秒级，远大于推理本身；常驻后后续录音只付推理时间。
-- **为什么只支持 Windows**：`ov-whisper.ts` 直接拼 `.venv/Scripts/python.exe`。要跨平台只需把 Python 路径改为按平台选择（macOS/Linux 为 `.venv/bin/python`）。
+- **为什么用 Python sidecar 而不是转成 GGUF 给 transcribe.cpp**：Intel NPU 目前只能通过 OpenVINO 利用；Node 侧没有 OpenVINO 绑定，常驻 Python 进程是成本最低的桥接方式。
+- **为什么只支持 Windows**：`ov-whisper.ts` 直接拼 `.venv/Scripts/python.exe`（位于数据目录）。要跨平台只需把 Python 路径改为按平台选择（macOS/Linux 为 `.venv/bin/python`）。

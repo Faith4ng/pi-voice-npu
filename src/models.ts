@@ -21,20 +21,18 @@ import {
 } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import type { ReadableStream } from "node:stream/web";
-import { fileURLToPath } from "node:url";
 import { getCatalogModel, LANGUAGE_DETECTION_MODEL, type CatalogModel } from "./catalog.js";
+import { asrModelsDir } from "./data-paths.js";
 import { requiresLanguageDetector } from "./language-detection-policy.js";
 
-const PACKAGE_ROOT = fileURLToPath(new URL("../", import.meta.url));
-
 /**
- * OpenVINO IR models deployed next to this package, keyed by the catalog id
- * whose language list and picker entry they stand in for. They run through the
- * OpenVINO sidecar (see ov-whisper.ts) instead of transcribe.cpp.
+ * OpenVINO IR models deployed in the pi-voice-npu data directory, keyed by the
+ * catalog id whose language list and picker entry they stand in for. They run
+ * through the OpenVINO sidecar (see ov-whisper.ts) instead of transcribe.cpp.
  */
 export const OPENVINO_MODEL_DIRS: Record<string, string> = {
-  "whisper-large-v3-turbo": join(PACKAGE_ROOT, "asr-models", "whisper-large-v3-turbo-int8-ov"),
-  "whisper-large-v3": join(PACKAGE_ROOT, "asr-models", "whisper-large-v3-int8-ov"),
+  "whisper-large-v3-turbo": join(asrModelsDir(), "whisper-large-v3-turbo-int8-ov"),
+  "whisper-large-v3": join(asrModelsDir(), "whisper-large-v3-int8-ov"),
 };
 
 function openVinoModelPresent(dir: string): boolean {

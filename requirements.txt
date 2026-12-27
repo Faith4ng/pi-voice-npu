@@ -1,7 +1,9 @@
 # Python runtime for sidecar/asr_server.py.
-# Create the env inside the package root so ov-whisper.ts finds it:
-#   uv venv --python 3.12 .venv
-#   uv pip install --python .venv -r requirements.txt
+# Create the env in the pi-voice-npu data directory (default:
+# ~/.pi/agent/pi-voice-npu, override with PI_VOICE_NPU_DATA_DIR) so
+# ov-whisper.ts finds it and package updates cannot delete it:
+#   uv venv --python 3.12 "$DATA_DIR/.venv"
+#   uv pip install --python "$DATA_DIR/.venv/Scripts/python.exe" -r requirements.txt
 openvino==2026.5.1
 openvino-genai==2026.5.1
 numpy==2.5.5
