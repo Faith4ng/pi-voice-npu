@@ -1,6 +1,6 @@
 # 架构与实现说明
 
-PiVoiceNPU = 上游 `@earendil-works/pi-voice` v0.2.0 + 一个把 Whisper 放到 Intel NPU 上的最小补丁层。
+pi-voice-npu = 上游 `@earendil-works/pi-voice` v0.2.0 + 一个把 Whisper 放到 Intel NPU 上的最小补丁层。
 
 ## 调用链
 

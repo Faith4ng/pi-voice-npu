@@ -1,6 +1,6 @@
 # 安装与配置（Windows + Intel NPU）
 
-面向想从零跑起 PiVoiceNPU 的用户。已有环境可跳过对应步骤；所有命令都在包根目录执行（Git Bash 语法，PowerShell 下自行替换 `$HOME` 和路径分隔符）。
+面向想从零跑起 pi-voice-npu 的用户。已有环境可跳过对应步骤；所有命令都在包根目录执行（Git Bash 语法，PowerShell 下自行替换 `$HOME` 和路径分隔符）。
 
 ## 0. 前置条件
 
@@ -25,20 +25,20 @@ powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | ie
 
 ```bash
 # 方式 A（推荐）：Pi 包管理，登记进 ~/.pi/agent/settings.json
-# 克隆位置：~/.pi/agent/git/github.com/Faith4ng/PiVoiceNPU
-pi install git:github.com/Faith4ng/PiVoiceNPU
+# 克隆位置：~/.pi/agent/git/github.com/Faith4ng/pi-voice-npu
+pi install git:github.com/Faith4ng/pi-voice-npu
 
 # 方式 B：手动克隆到全局扩展自动发现目录
-git clone https://github.com/Faith4ng/PiVoiceNPU "$HOME/.pi/agent/extensions/PiVoiceNPU"
+git clone https://github.com/Faith4ng/pi-voice-npu "$HOME/.pi/agent/extensions/pi-voice-npu"
 ```
 
 进入包根目录：
 
 ```bash
 # 方式 A
-cd "$HOME/.pi/agent/git/github.com/Faith4ng/PiVoiceNPU"
+cd "$HOME/.pi/agent/git/github.com/Faith4ng/pi-voice-npu"
 # 方式 B
-cd "$HOME/.pi/agent/extensions/PiVoiceNPU"
+cd "$HOME/.pi/agent/extensions/pi-voice-npu"
 ```
 
 > 注意：`.venv/`、`asr-models/`、`ov_cache/` 是相对**包根目录**解析的（`src/ov-whisper.ts`、`src/models.ts` 中的 `PACKAGE_ROOT`），所以 Python 环境和模型必须建在当前这份 checkout 里。
@@ -176,9 +176,9 @@ git pull --ff-only
 
 ```bash
 # 方式 A
-pi remove git:github.com/Faith4ng/PiVoiceNPU
+pi remove git:github.com/Faith4ng/pi-voice-npu
 # 方式 B
-rm -rf "$HOME/.pi/agent/extensions/PiVoiceNPU"
+rm -rf "$HOME/.pi/agent/extensions/pi-voice-npu"
 ```
 
 `~/.pi/agent/pi-voice.json` 和 `~/.pi/agent/pi-voice.log` 可按需保留或删除。

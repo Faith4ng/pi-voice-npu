@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Faith4ng/PiVoiceNPU.git"
+    "url": "git+https://github.com/Faith4ng/pi-voice-npu.git"
   },
-  "homepage": "https://github.com/Faith4ng/PiVoiceNPU#readme",
+  "homepage": "https://github.com/Faith4ng/pi-voice-npu#readme",
   "bugs": {
-    "url": "https://github.com/Faith4ng/PiVoiceNPU/issues"
+    "url": "https://github.com/Faith4ng/pi-voice-npu/issues"
   },
   "files": [
     "src",

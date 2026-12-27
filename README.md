@@ -1,4 +1,4 @@
-# PiVoiceNPU
+# pi-voice-npu
 
 在 **Intel NPU** 上本地运行 Whisper 的 [Pi](https://pi.dev) 语音输入扩展：按一下快捷键说话，转写结果直接写进 Pi 的输入框。
 
@@ -27,7 +27,7 @@
 ## 目录结构
 
 ```text
-PiVoiceNPU/
+pi-voice-npu/
 ├── index.ts                  # Pi 扩展入口（由 package.json 的 pi.extensions 指向 src/index.ts）
 ├── src/                      # 上游 pi-voice 源码 + NPU 补丁
 │   └── ov-whisper.ts         # 新增：OpenVINO sidecar 客户端
@@ -61,14 +61,14 @@ PiVoiceNPU/
 任选其一：
 
 ```bash
-# 方式 A（推荐）：用 Pi 包管理安装，会克隆到 ~/.pi/agent/git/github.com/Faith4ng/PiVoiceNPU
-pi install git:github.com/Faith4ng/PiVoiceNPU
+# 方式 A（推荐）：用 Pi 包管理安装，会克隆到 ~/.pi/agent/git/github.com/Faith4ng/pi-voice-npu
+pi install git:github.com/Faith4ng/pi-voice-npu
 
 # 方式 B：手动克隆到 Pi 的全局扩展自动发现目录
-git clone https://github.com/Faith4ng/PiVoiceNPU "$HOME/.pi/agent/extensions/PiVoiceNPU"
+git clone https://github.com/Faith4ng/pi-voice-npu "$HOME/.pi/agent/extensions/pi-voice-npu"
 ```
 
-然后 `cd` 进入包根目录（方式 A 是 `~/.pi/agent/git/github.com/Faith4ng/PiVoiceNPU`，方式 B 是 `~/.pi/agent/extensions/PiVoiceNPU`），继续下面步骤。
+然后 `cd` 进入包根目录（方式 A 是 `~/.pi/agent/git/github.com/Faith4ng/pi-voice-npu`，方式 B 是 `~/.pi/agent/extensions/pi-voice-npu`），继续下面步骤。
 
 ### 2. 安装 Node 依赖
 
