@@ -1,0 +1,10 @@
+# Python runtime for sidecar/asr_server.py.
+# Create the env inside the package root so ov-whisper.ts finds it:
+#   uv venv --python 3.12 .venv
+#   uv pip install --python .venv -r requirements.txt
+openvino==2026.5.1
+openvino-genai==2026.5.1
+numpy==2.5.5
+
+# hf CLI, used to download the OpenVINO IR models (see docs/SETUP.md)
+huggingface_hub[hf_xet]==2.8.0

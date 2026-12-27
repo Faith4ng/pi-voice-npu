@@ -1,0 +1,15 @@
+# Node dependencies
+node_modules/
+
+# Python virtual environment (create with uv, see docs/SETUP.md)
+.venv/
+
+# OpenVINO IR model weights (downloaded separately, see docs/SETUP.md)
+asr-models/
+
+# OpenVINO / NPU compile cache (large, rebuilt automatically)
+ov_cache/
+
+# Logs and test artifacts
+*.log
+*.bad
